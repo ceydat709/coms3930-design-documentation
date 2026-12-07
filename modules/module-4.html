@@ -9,7 +9,7 @@
     <div class="wrap">
       <a class="nav-mark" href="../index.html">
         <span class="nav-dot">🌟</span>
-        COMS BC3930 - Documentation 
+        COMS BC3930 - Documentation
       </a>
       <div class="nav-links">
         <a href="../index.html" data-page="home">Home</a>
@@ -27,7 +27,7 @@
       <a href="../blog.html" style="display:inline-block;margin-bottom:18px;color:var(--text-muted);font-size:14px;font-weight:600;">← Documentation</a>
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
         <span class="eyebrow">Module 4</span>
-        <a class="repo-tag" href="https://github.com/ceydat709/module-4" target="_blank" rel="noopener">GitHub ↗</a>
+        <a class="repo-tag" href="https://github.com/ceydat709/coms3930-ct3131-module4" target="_blank" rel="noopener">GitHub ↗</a>
       </div>
       <h1 style="font-size: clamp(32px, 5vw, 48px);">Tangible Data</h1>
       <p class="lede">
@@ -35,5 +35,400 @@
       </p>
     </div>
   </header>
+
+  <main class="wrap" style="max-width: 760px; padding-bottom: 80px;">
+    <article class="post">
+      <h2>Now Spinning, a Record Player That Nudges Me to Go Out</h2>
+      <p>
+        Now Spinning is a small record player that comes to life when there is a concert coming up near you.
+        A vinyl record is placed on a servo and the ESP32 screen sits behind it like the
+        sleeve. It connects to WiFi, asks the SeatGeek API what concerts are coming up in New York, and 
+        figures out which show is next and how many days away it is. The record rocks back and forth on its own, 
+        and the closer the next show gets, the faster it rocks. That motion of the record is the actual notification. 
+        The screen shows the artist, the venue, and a countdown, and on the day of a show it switches to a big "TONIGHT." 
+        There are also two buttons, one flips to the next show and one picks a random one to surprise you.
+      </p>
+      <p>
+        For this project, I specifically used an ESP32 T-Display, female-to-male jumper wires (3 for the servo), an SG90 (or Miuzeri MS18) micro servo,
+        a USB-C cable, and a 3D-printed record horn and stand. The software itself consists of the SeatGeek API call over WiFi, the parsing that pulls 
+        out the next few shows, and the code that moves the servo and draws everything on the T-Display.
+      </p>
+
+      <div style="position:relative;padding-top:56.25%;margin:28px 0;">
+        <iframe src="https://www.youtube.com/embed/DkgrezFeuZc" title="Now Spinning demo video"
+          referrerpolicy="strict-origin-when-cross-origin"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          style="position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:12px;"
+          allowfullscreen></iframe>
+      </div>
+
+      <h2>Artistic Vision</h2>
+      <p>
+        A lot of the time I find myself sitting in my room trying to decide what to do, and I end up not really
+        doing anything at all. I love going to concerts and always have a good time when I do, but I go far less
+        often than I would like to. Part of the reason is that the reminders that would tell me about them are
+        so easy to miss, since all of my ticket emails land in my promotions tab. Shows come and go near me and
+        I often do not notice them until they have already passed.
+      </p>
+      <p>
+        I was especially inspired by an app called Corner, which is essentially designed to encourage people to get out into the city rather than stay inside. I really connected with that idea, but I always wanted my version to be a physical object rather than another app. A notification on a screen is easy to swipe away and forget, whereas an object sitting on my desk is much harder to ignore and feels more likely to actually nudge me to go out. I also wanted the piece to feel warm and nostalgic instead of like a typical gadget, so I leaned into a cozy, bedroom-pop record player aesthetic that would feel at home on a shelf.
+      </p>
+
+      <figure style="margin:24px 0;">
+        <img src="../images/module4-inspiration.png" alt="A wooden vinyl turntable next to the Corner app logo spelled in chrome balloons reading 'not your mom's map'" style="width:100%;border-radius:12px;background:#fff;" />
+        <figcaption style="margin-top:8px;font-size:14px;color:var(--text-muted);text-align:center;">My two main references, the record-player form and the Corner app's get-out-of-your-room spirit</figcaption>
+      </figure>
+
+      <p>
+        I started from a quick sketch of the idea, the screen as the sleeve showing the next show, and the
+        record below it on the servo.
+      </p>
+
+      <figure style="margin:24px auto;max-width:420px;">
+        <img src="../images/module4-sketch.png" alt="Initial sketch of the record player showing a screen with artist, venue, and days-away, and a record below it" style="width:100%;border-radius:12px;" />
+        <figcaption style="margin-top:8px;font-size:14px;color:var(--text-muted);text-align:center;">My initial sketch of Now Spinning</figcaption>
+      </figure>
+
+      <h2>Design Decisions</h2>
+
+      <h3>1. Picking the API</h3>
+      <p>
+        Choosing the API took a couple of tries. I first found Bandsintown on the class spreadsheet, but it only
+        lets you look up one artist at a time, and the whole point of my project is to see whatever is coming up
+        near me without knowing who is playing. I then tried the Ticketmaster Discovery API, which seemed
+        perfect until I went to request a key and found that it now requires a manual review that would not come
+        through in time. So I switched to SeatGeek, which gives you a client ID right away and simply takes it as
+        a parameter in the URL, with no OAuth involved. That one switch is essentially what allowed the rest of
+        the project to move forward.
+      </p>
+
+      <h3>2. Making the record the notification</h3>
+      <p>
+        The thing I cared about most is that the motion itself is the information rather than just a reaction to
+        a button. The record rocks on its own all the time. Its speed depends on how soon the next show is. A
+        far-off show rocks slowly and calmly while a show that is close rocks much faster, and it is fastest on
+        the day of. This means I can glance over without reading the screen and still tell that something is
+        coming up. The two buttons let me control it directly. One steps to the next show and the other picks a
+        random one. Each press gives the record a quick spin so I know it registered.
+      </p>
+
+      <h3>3. The look</h3>
+      <p>
+        I wanted the display to feel cozy instead of technical. The screen has a little record graphic that
+        actually spins, a "NOW PLAYING" header, the artist, the venue, and a countdown pill. Each show gets its
+        own accent color from a set of eight soft colors. That color washes the background in a gradient, tints
+        the on-screen record, and fills the countdown pill. This way flipping through shows feels a little like flipping
+        through album art.
+      </p>
+
+      <div style="display:flex;gap:16px;flex-wrap:wrap;margin:24px 0;">
+        <figure style="flex:1 1 300px;margin:0;">
+          <img src="../images/module4-demo-1.png" alt="The device held in hand showing Isaiah Rashad at Blue Note, with a yellow record label" style="width:100%;border-radius:12px;" />
+        </figure>
+        <figure style="flex:1 1 300px;margin:0;">
+          <img src="../images/module4-screen.png" alt="Close-up of the display showing Jason Mraz, Rough Trade, and a TONIGHT pill" style="width:100%;border-radius:12px;" />
+        </figure>
+      </div>
+      <p style="margin-top:-12px;font-size:14px;color:var(--text-muted);text-align:center;">The cozy display, with a different accent color per show</p>
+
+      <h2>3D Modeling Process</h2>
+
+      <h3>The custom servo horn (the record)</h3>
+      <p>
+        The servo horn is the record itself, so it needed to snap onto the servo and still look like a tiny
+        vinyl. I modeled it in OnShapewith the help of AI. For the part that attaches to the servo, I first followed the way we
+        made the hole for the standard arrow servo horn in class, which fits the SG90's 20-tooth splined shaft,
+        and built my record around that same socket. Once that was in place, I added the record details on top.
+        I pulled up photos of real records and copied the main features, the rings across the face and a little
+        recessed circle in the middle for the label, so it reads as a record from across the room. Since the gap
+        between the servo and the display is small, I printed it at a few sizes (30, 35, and 38 mm) and picked
+        the one that fit the stand and still looked like a full record.
+      </p>
+
+      <div style="display:flex;gap:16px;flex-wrap:wrap;margin:24px 0;">
+        <figure style="flex:1 1 300px;margin:0;">
+          <img src="../images/module4-horn-cad.png" alt="CAD model of the grooved record horn with a splined center socket" style="width:100%;border-radius:12px;background:#fff;" />
+        </figure>
+        <figure style="flex:1 1 300px;margin:0;">
+          <img src="../images/module4-build.png" alt="The printed record mounted on the servo in the finished stand" style="width:100%;border-radius:12px;" />
+        </figure>
+      </div>
+      <p style="margin-top:-12px;font-size:14px;color:var(--text-muted);text-align:center;">The record horn in CAD (left) and printed and mounted on the servo (right)</p>
+
+      <h3>The enclosure</h3>
+      <p>
+        The enclosure holds the ESP32 and the screen up top like a sleeve, with the servo below it so the record
+        hangs in front. I built on the stand design we were given in class, and the parts I added myself in
+        OnShape were the little music note off the top corner and the small music note waves running down the
+        left side, to lean into the music theme. After printing everything, I painted the stand to give it a
+        warm wooden look and painted the records so they looked more like real vinyls.
+      </p>
+
+      <div style="display:flex;gap:16px;flex-wrap:wrap;margin:24px 0;">
+        <figure style="flex:1 1 300px;margin:0;">
+          <img src="../images/module4-enclosure-cad.png" alt="CAD model of the record-player enclosure holding the T-Display and servo, with a music-note detail" style="width:100%;border-radius:12px;background:#fff;" />
+        </figure>
+        <figure style="flex:1 1 300px;margin:0;">
+          <img src="../images/module4-demo-2.png" alt="The finished device being held while a button is pressed, showing Night Rider at Gramercy Theatre" style="width:100%;border-radius:12px;" />
+        </figure>
+      </div>
+      <p style="margin-top:-12px;font-size:14px;color:var(--text-muted);text-align:center;">The enclosure in CAD (left) and the finished, printed build (right)</p>
+
+      <h2>Technical Implementation</h2>
+      <p>
+        Everything runs on the ESP32 itself, with the servo's three wires plugged straight into the board (signal to pin 27, power to 5V, and ground).
+      </p>
+
+      <h3>Connecting and figuring out the date</h3>
+      <p>
+        When it boots up, it connects to WiFi and then grabs the current time from an internet time server
+        using NTP. This step mattered more than I expected. The ESP32 has no internal clock, so until it syncs
+        it has no idea what the actual date is. The first time I ran it, my countdown said something like "20799
+        days away," because it was counting from a default date far in the past instead of today. To fix that, I
+        added a check that makes sure the clock has been set to a real, recent time before the countdown is
+        trusted. The big number in the check below is a Unix timestamp from the start of 2025, so anything past
+        it means the clock is real. Until then, the screen just shows "upcoming" instead of a wrong number.
+      </p>
+<pre style="background:#f6f1ea;padding:16px;border-radius:12px;overflow-x:auto;font-size:13px;line-height:1.5;"><code>bool clockReady() { return time(nullptr) &gt; 1735689600; }</code></pre>
+
+      <h3>Asking SeatGeek for shows</h3>
+      <p>
+        Once it is online, it builds a URL that asks SeatGeek for concerts in New York, starting from today,
+        sorted soonest first.
+      </p>
+<pre style="background:#f6f1ea;padding:16px;border-radius:12px;overflow-x:auto;font-size:13px;line-height:1.5;"><code>String url = "https://api.seatgeek.com/2/events";
+url += "?type=concert";                 
+url += "&amp;venue.city=" + urlEncode(CITY);    
+url += "&amp;datetime_utc.gte=" + todayDate();   
+url += "&amp;sort=datetime_utc.asc";          
+url += "&amp;per_page=10";                    
+url += "&amp;client_id=" + String(SG_CLIENT_ID); </code></pre>
+      <p>
+        Each piece after the <code>?</code> narrows down the results, and the client ID at the end authenticates
+        the request. I request 10 events even though I only keep 8, which becomes relevant in the memory
+        section below.
+      </p>
+
+      <h3>Memory problem</h3>
+      <p>
+        This was the hardest part of the project and where I spent the most time. The class example used the
+        Arduino_JSON library to parse a small color palette, so I started with that. It worked when I requested
+        3 shows, but once I requested more, the parsing failed and the display fell back to my hardcoded
+        placeholder shows (Clairo, beabadoobee, The 1975). The request itself was clearly succeeding, since the
+        Serial Monitor returned an <code>HTTP code: 200</code>, but the parsing step failed right after.
+      </p>
+
+      <p>
+        What I eventually figured out is that it is a memory problem. This ESP32 has no extra PSRAM, and a
+        single SeatGeek event is huge, since it comes back with dozens of nested fields I never use, like the venue
+        address, the performers, stats, and links. Holding the entire raw response as a String and then
+        building a full parsed copy of all of it was simply too much for the board once there were 4 or more
+        events.
+      </p>
+      <p>
+        The fix was switching to the ArduinoJson library and applying a filter. The filter tells the parser to
+        keep only the fields I actually use and discard the rest as it reads.
+      </p>
+<pre style="background:#f6f1ea;padding:16px;border-radius:12px;overflow-x:auto;font-size:13px;line-height:1.5;"><code>JsonDocument filter;
+filter["events"][0]["short_title"]    = true;
+filter["events"][0]["title"]          = true;
+filter["events"][0]["datetime_local"] = true;
+filter["events"][0]["venue"]["name"]  = true;
+
+JsonDocument doc;
+deserializeJson(doc, response, DeserializationOption::Filter(filter));</code></pre>
+      <p>
+        But then I hit a second, really annoying bug. My first version tried to read the data straight off the
+        network to save even more memory, and it kept failing with an error called "IncompleteInput." After a
+        lot of digging, I learned that the SeatGeek response comes back "chunked," which means it arrives in
+        pieces with little size markers in between, and reading the raw stream left those markers sitting in
+        the middle of my JSON and broke the parser. The fix was to let the HTTP client hand me the cleaned-up,
+        de-chunked body as a String first, and then run the filter on that String. Once I had both of those,
+        the filter plus the de-chunked body, the board could comfortably hold 8 shows instead of 3.
+      </p>
+      <p>
+        One last weird thing, when I tested it the same artist kept showing up over and over. It turned out a
+        jazz artist like Joe Lovano plays the same club for something like five nights in a row, so SeatGeek
+        was returning five separate events with the same name. I added a quick check that skips any artist
+        already in my list, so I end up with 8 different acts instead of the same one five times.
+      </p>
+<pre style="background:#f6f1ea;padding:16px;border-radius:12px;overflow-x:auto;font-size:13px;line-height:1.5;"><code>bool dup = false;
+for (int j = 0; j &lt; showCount; j++)
+  if (showName[j].equalsIgnoreCase(name)) { dup = true; break; }
+if (dup) continue;  // skip repeat artists from a residency</code></pre>
+
+      <h3>Turning a date into a countdown</h3>
+      <p>
+        Both the on-screen countdown and the servo speed depend on one number, how many days until the next
+        show. This function parses the SeatGeek date string into a date, compares it to today, and returns the
+        whole number of days between them. I set both times to noon before comparing so daylight-saving shifts
+        cannot cause an off-by-one day.
+      </p>
+<pre style="background:#f6f1ea;padding:16px;border-radius:12px;overflow-x:auto;font-size:13px;line-height:1.5;"><code>long daysUntil(String ymd) {
+  struct tm show = {0};
+  show.tm_year = ymd.substring(0, 4).toInt() - 1900;
+  show.tm_mon  = ymd.substring(5, 7).toInt() - 1;
+  show.tm_mday = ymd.substring(8, 10).toInt();
+  show.tm_hour = 12;
+  time_t showT = mktime(&amp;show);
+  time_t now = time(nullptr);
+  struct tm nt; localtime_r(&amp;now, &amp;nt);
+  nt.tm_hour = 12; nt.tm_min = 0; nt.tm_sec = 0;
+  return (long) round(difftime(showT, mktime(&amp;nt)) / 86400.0);
+}</code></pre>
+
+    <h3>Making the servo look like it is spinning</h3>
+    <p>
+      A servo only accepts a position (an angle), not a speed. To make the record appear to rock faster or
+      slower, I step the angle one degree at a time and vary the delay between each step. A shorter delay
+      moves through the angles more quickly, which reads as spinning faster. A function converts the number of
+      days until the next show into that delay.
+    </p>
+<pre style="background:#f6f1ea;padding:16px;border-radius:12px;overflow-x:auto;font-size:13px;line-height:1.5;"><code>int swaySpeed() {
+  if (showCount == 0 || !clockReady()) return 30;
+  long d = daysUntil(showDate[0]);
+  if (d &lt;= 0) return 6;             
+  return constrain(8 + (int)d * 4, 8, 130); 
+}</code></pre>
+      <p>
+        So a show that is weeks out gets a long delay and barely moves, and the day of a show it is at its
+        fastest. The other thing I had to be careful about is that all of this has to happen without freezing
+        the rest of the program. If I used a normal <code>delay()</code> to pause between servo steps, the
+        screen would stop animating and the buttons would stop responding while the servo moved. So instead of
+        pausing, every time through the loop I check the clock and only nudge the servo when enough time has
+        passed. That way the servo, the spinning record graphic, and the buttons all run at the same time.
+      </p>
+<pre style="background:#f6f1ea;padding:16px;border-radius:12px;overflow-x:auto;font-size:13px;line-height:1.5;"><code>int stepDelay = swaySpeed();
+if (millis() - lastStepMs &gt;= (unsigned long)stepDelay) {
+  lastStepMs = millis();
+  swayAngle += swayDir;
+  if (swayAngle &gt;= SWAY_MAX || swayAngle &lt;= SWAY_MIN) swayDir = -swayDir;  // bounce at the ends
+  servo.write(swayAngle);
+}</code></pre>
+
+      <h3>Reading the buttons with interrupts</h3>
+      <p>
+        Each button fires an interrupt the instant it is pressed, which sets a flag the main loop reads later.
+        The 250 ms check debounces the button so one press is not counted twice. GPIO 35 is set to plain INPUT
+        because it is input-only and has no internal pull-up.
+      </p>
+<pre style="background:#f6f1ea;padding:16px;border-radius:12px;overflow-x:auto;font-size:13px;line-height:1.5;"><code>attachInterrupt(digitalPinToInterrupt(BUTTON_LEFT),  pressedLeftButton,  FALLING);
+attachInterrupt(digitalPinToInterrupt(BUTTON_RIGHT), pressedRightButton, FALLING);
+
+void IRAM_ATTR pressedLeftButton() {
+  unsigned long t = millis();
+  if (t - lastLeftMs &gt; 250) { leftButtonPressed = true; lastLeftMs = t; }
+}</code></pre>
+
+      <h3>Drawing the display</h3>
+      <p>
+        The whole screen is drawn to an off-screen buffer (a sprite) and then pushed all at once, which keeps
+        it from flickering. Each show picks one of the 8 accent colors, and that color fills a soft gradient
+        behind everything, tints the record and its label, and fills the countdown pill. The artist name
+        auto-sizes. If it fits in the big font it uses that, if not it drops to a smaller font, and if it is
+        still too long it trims the end with ".." so a long name never runs off the screen or into the record.
+      </p>
+<pre style="background:#f6f1ea;padding:16px;border-radius:12px;overflow-x:auto;font-size:13px;line-height:1.5;"><code>if (spr.textWidth(showName[idx], 4) &lt;= maxW)
+  spr.drawString(showName[idx], 10, 26, 4);          // large font
+else if (spr.textWidth(showName[idx], 2) &lt;= maxW)
+  spr.drawString(showName[idx], 10, 30, 2);          // smaller font
+else
+  spr.drawString(clip(showName[idx], maxW, 2), 10, 30, 2);  // trim + ".."</code></pre>
+
+      <h2>Technical Challenges</h2>
+      <p>
+        Besides the memory issue above, the buttons gave me the most trouble. At first they would skip around
+        and change shows on their own without me touching them. The Serial Monitor showed an error about an
+        "input-only pad" having no pull-up. I had to look up what that meant, and learned that GPIO 35, one of
+        the two onboard buttons, is input-only and cannot use the ESP32's built-in pull-up resistor. Without a
+        working pull-up the pin was left half-floating and picking up electrical noise, which caused the phantom
+        presses. Switching that pin to plain <code>INPUT</code> fixed it, since the board has its own pull-up on
+        that line, and I added a short debounce so a single press is not counted twice.
+      </p>
+<pre style="background:#f6f1ea;padding:16px;border-radius:12px;overflow-x:auto;font-size:13px;line-height:1.5;"><code>pinMode(BUTTON_RIGHT, INPUT);</code></pre>
+      <p>
+        The other issue was WiFi. My connection was spotty, so I decided to connect to my phone's hotspot with
+        "Maximize Compatibility" turned on, which gives a simple 2.4 GHz network the board can reliably join.
+        The code tries to connect for up to 20 seconds and prints its progress to the Serial Monitor.
+      </p>
+<pre style="background:#f6f1ea;padding:16px;border-radius:12px;overflow-x:auto;font-size:13px;line-height:1.5;"><code>WiFi.begin(ssid, password);
+unsigned long t0 = millis();
+while (WiFi.status() != WL_CONNECTED &amp;&amp; millis() - t0 &lt; 20000) {
+  delay(1000);
+  Serial.println("Connecting to WiFi...");
+}</code></pre>
+
+      <h2>Design Recommendations</h2>
+      <p>
+        My biggest recommendation is to choose an API whose data can actually be tied to a tangible element.
+        Now Spinning works because "days until the next show" maps naturally onto how fast the record spins, so
+        the data has a real physical meaning instead of just being text on a screen. When you are picking an
+        API, it helps to think about what part of the data could become motion.
+      </p>
+      <p>
+        I would also recommend experimenting with an API before you commit to it. Make a few test calls and
+        actually look at the raw response, since these responses are usually huge and most of it is fields you
+        will never use. Figuring out early which parts are relevant to you makes everything after it much
+        easier, and in my case pulling out only those few fields is also what kept the data small enough for the
+        board to handle.
+      </p>
+      <p>Link to github repository can be found at the top of the page.</p>
+
+    </article>
+
+    <h2>AI Support</h2>
+    <p>
+      For this project, I used Claude with the Claude Opus 4.8 model to help with parts of the code and the
+      hardware. I mainly got help figuring out why the board kept falling back to my placeholder shows,
+      understanding how the servo and the hardware pins worked, and designing the record horn in
+      OnShape.
+    </p>
+
+    <h3>Debugging the API and memory</h3>
+    <p>
+      The board kept ignoring the real shows and showing my hardcoded fallback. I described exactly what was
+      happening and we worked through it until we found it was a memory limit on this no-PSRAM board, then I
+      moved to ArduinoJson with a filter, and later fixed the "IncompleteInput" error by using the de-chunked
+      String instead of reading the raw stream.
+    </p>
+    <ul>
+      <li>"does the SeatGeek API need OAuth, or is a client ID in the URL enough?"</li>
+      <li>"why does it keep falling back to my placeholder shows even though I get a 200 back?"</li>
+      <li>"what does the IncompleteInput error mean, and why is it happening?"</li>
+      <li>"why is my countdown saying 20000 days, and what is NTP actually doing?"</li>
+    </ul>
+
+    <h3>The buttons</h3>
+    <p>
+      The buttons were skipping and acting strange, and this is where I learned about the input-only GPIO 35
+      pin half-floating, and why I needed a debounce so one press would not register twice.
+    </p>
+    <ul>
+      <li>"the buttons keep changing shows on their own, what could be causing that?"</li>
+      <li>"what is a pull-up resistor, and why can't GPIO 35 use one?"</li>
+    </ul>
+
+    <h3>The display and the servo motion</h3>
+    <p>
+      This part was more about understanding how the servo and the display worked together. I asked how the
+      servo could seem to change speed when it only takes an angle, and why the screen froze while it was
+      moving.
+    </p>
+    <ul>
+      <li>"how can the servo spin faster if it only takes a position and not a speed?"</li>
+      <li>"why does the display freeze while the servo is moving, and how do I run both at once?"</li>
+    </ul>
+
+    <h3>The 3D modeling</h3>
+    <p>
+      Here I was trying to understand how the record would physically attach to the servo and how to clean up
+      the model in OnShape. I got help thinking through the splined mount and the dimensions, then refined the
+      part myself.
+    </p>
+    <ul>
+      <li>"how does the SG90 splined shaft work so the record can attach directly to it?"</li>
+    </ul>
+  </main>
+
   <script src="../app.js"></script>
 </body>
