@@ -9,7 +9,7 @@
     <div class="wrap">
       <a class="nav-mark" href="../index.html">
         <span class="nav-dot">🌟</span>
-        COMS BC3930 - Documentation 
+        COMS BC3930 - Documentation
       </a>
       <div class="nav-links">
         <a href="../index.html" data-page="home">Home</a>
@@ -27,13 +27,408 @@
       <a href="../blog.html" style="display:inline-block;margin-bottom:18px;color:var(--text-muted);font-size:14px;font-weight:600;">← Documentation</a>
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
         <span class="eyebrow">Final Project</span>
-        <a class="repo-tag" href="https://github.com/ceydat709/final-project" target="_blank" rel="noopener">GitHub ↗</a>
+        <a class="repo-tag" href="https://github.com/ceydat709/coms3930-ct3131-final-project" target="_blank" rel="noopener">GitHub ↗</a>
       </div>
       <h1 style="font-size: clamp(32px, 5vw, 48px);">Final Project</h1>
       <p class="lede">
-        Synthesize what you have learned into a project you've always wanted to build. 
+        Synthesize what you have learned into a project you've always wanted to build.
       </p>
     </div>
   </header>
-  <script src="../app.js"></script>
+
+  <main class="wrap" style="max-width: 760px; padding-bottom: 80px;">
+    <article class="post">
+      <h2>Cooking Diary, a Toaster That Serves You a Recipe a Day</h2>
+      <p>
+        Cooking Diary is a small toaster that serves you a new recipe every day. It connects to WiFi, pulls a
+        recipe from an online recipe database, and shows it on the little screen built into the board. A joystick
+        on the side scrolls through meals by category, and an 8 LED strip across the front reads out how involved
+        the recipe is, green for easy, yellow for medium, and red for a project. There is also a built in timer
+        for when you actually start cooking.
+      </p>
+      <p>
+        For this project I used an ESP32 T-Display, a KY-023 joystick, an 8 LED NeoPixel stick, a breadboard with
+        a mix of male to male and male to female jumper wires, a USB-C cable, and a 3D printed toaster enclosure I
+        modeled and painted myself. The software is the recipe API call over WiFi, the parsing that pulls out the
+        title, the instructions, and the ingredients.
+      </p>
+
+      <div style="position:relative;padding-top:56.25%;margin:28px 0;">
+        <iframe src="https://www.youtube.com/embed/r4RyLUpUmB8" title="Cooking Diary demo video"
+          referrerpolicy="strict-origin-when-cross-origin"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          style="position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:12px;"
+          allowfullscreen></iframe>
+      </div>
+
+      <h2>Artistic Vision</h2>
+      <p>
+        There is a Joy of Cooking book sitting in my suite kitchen that nobody has ever opened. It is a huge,
+        beautiful book full of recipes, and it just sits there collecting dust while all of us order takeout. I
+        kept thinking that the problem is not really that we do not want to cook, it is that cooking never feels
+        like the obvious thing to do in the moment. Pulling a thousand page book off the shelf and deciding what
+        to make is its own little chore, so it never happens. I wanted to make a little object that sits on the
+        counter and hands you recipes, so the decision is already made for you and cooking becomes a
+        small daily thing instead of a big one. That is also where the name comes from. It is a diary in the sense
+        that it keeps handing you the next entry and quietly builds a habit out of it.
+      </p>
+
+      <p>
+        I also wanted it to feel warm and a little nostalgic instead of like a gadget. I was scrolling Pinterest
+        and found a soft retro painting of a toaster, and something about it made me want the whole thing to be
+        shaped like a toaster. A recipe popping up on the screen felt like toast popping up, and a toaster already
+        lives on the counter and belongs in a kitchen, so it was a shape that carried the idea without me having
+        to explain it. I leaned into that with a rounded body and chunky knobs.
+      </p>
+
+      <div style="display:flex;gap:16px;flex-wrap:wrap;margin:24px 0;align-items:center;">
+        <figure style="flex:1 1 240px;margin:0;">
+          <img src="../images/final-joy-of-cooking.png" alt="The Joy of Cooking cookbook cover" style="width:100%;" />
+        </figure>
+        <figure style="flex:1 1 300px;margin:0;">
+          <img src="../images/final-toaster-painting.jpg" alt="A soft vintage painting of a cream toaster with two slices of toast popping up" style="width:100%;border-radius:12px;" />
+        </figure>
+      </div>
+      <p style="margin-top:-12px;font-size:14px;color:var(--text-muted);text-align:center;">My two references, the Joy of Cooking book that never gets opened (left) and the vintage toaster painting that set the shape (right)</p>
+
+      <figure style="margin:24px auto;max-width:440px;">
+        <img src="../images/final-sketch.jpg" alt="Hand drawn sketch of the toaster showing the screen, an 8 segment LED bar in green and yellow, two knobs, and potential joystick spots marked on the side" style="width:100%;border-radius:12px;" />
+        <figcaption style="margin-top:8px;font-size:14px;color:var(--text-muted);text-align:center;">My initial sketch working out where the screen, the LED bar, and the joystick would sit</figcaption>
+      </figure>
+
+      <h2>Design Decisions</h2>
+
+      <h3>1. Picking the recipe source</h3>
+      <p>
+        I went with TheMealDB because it is free and does not make you sign up for anything. A lot of the recipe
+        APIs I looked at wanted an account and an approved key before you could make a single call. I did not want to lose part of my
+        project timeline waiting on an email or run into a paywall halfway through. TheMealDB gives you a free
+        test key that you just drop into the URL, so I was pulling real recipes on the first day and could spend
+        the rest of my time on the hardware and the enclosure.
+      </p>
+      <p>
+        The other reason I picked it is that it lets you filter by category, which is what made the whole menu
+        possible. The home screen is Breakfast, Lunch, and Dinner, and each one asks TheMealDB for recipes in
+        that category and scrolls through them. One small catch is that TheMealDB does not actually have a Lunch or
+        a Dinner category, so behind the scenes Lunch pulls from Pasta and Dinner pulls from Beef. It was a little
+        compromise, but Pasta reads as a reasonable lunch and Beef reads as a reasonable dinner, so the menu still
+        feels normal to use.
+      </p>
+
+      <figure style="margin:24px auto;max-width:420px;">
+        <img src="../images/final-mealdb-logo.png" alt="TheMealDB logo" style="width:100%;" />
+        <figcaption style="margin-top:8px;font-size:14px;color:var(--text-muted);text-align:center;">API behind the whole thing</figcaption>
+      </figure>
+
+      <h3>2. Reading difficulty at a glance</h3>
+      <p>
+        I wanted to be able to tell how involved a recipe was before committing to it, without reading the whole
+        thing first. The 8 LED strip across the front turns green for an easy recipe, yellow for a medium one, and
+        red for an involved one, so the color is the first thing you notice when a recipe loads. I decide how hard
+        a recipe is by counting how many ingredients it lists, since in my experience a short ingredient list is
+        usually a quick meal and a long one is usually a whole evening. It is not a perfect measure of difficulty,
+        but it is a surprisingly good stand in for how much of a production a recipe is going to be.
+      </p>
+      <p>
+        The LEDs do one more thing. In my proposal they logged each day you cooked, filling up across the week
+        like a habit tracker. I cut that. Keeping score of whether you cooked every day adds pressure, and this
+        project is meant to take pressure off cooking. From my proposal feedback, the LEDs instead double as a
+        timer that counts down once you start cooking.
+      </p>
+
+      <h3>3. The look of the screen</h3>
+      <p>
+        For the screen I went with a retro Mac look, a cream window with a striped title bar and a little close
+        box in the top corner that works as the back button. I liked that it felt like an old desktop dialog
+        instead of a modern app. The menu highlights whatever is selected by inverting it to a solid block of black,
+        the same way old system menus used to, so it is always clear what you are about to pick.
+      </p>
+      <p>
+        A lot of the smaller decisions here were about readability. The screen on the T-Display is tiny, and this
+        is something that is supposed to sit on a counter and be glanced at from a step away, not held up to your
+        face. So I made the recipe text larger, kept each screen to a few lines at a time, and let the joystick
+        scroll through the rest rather than cramming a whole recipe into one unreadable block.
+      </p>
+
+      <div style="display:flex;gap:16px;flex-wrap:wrap;margin:24px 0;">
+        <figure style="flex:1 1 300px;margin:0;">
+          <img src="../images/final-menu.jpg" alt="The T-Display showing a retro menu with Breakfast, Lunch, Dinner, and Timer" style="width:100%;border-radius:12px;" />
+        </figure>
+        <figure style="flex:1 1 300px;margin:0;">
+          <img src="../images/final-recipe.jpg" alt="The T-Display showing a recipe titled Antiguan Breakfast, marked Medium, with a difficulty readout" style="width:100%;border-radius:12px;" />
+        </figure>
+      </div>
+      <p style="margin-top:-12px;font-size:14px;color:var(--text-muted);text-align:center;">The menu (left) and a loaded recipe (right)</p>
+
+      <h2>3D Modeling Process</h2>
+      <p>
+        I modeled the toaster in OnShape, starting from a simple box with a rounded top, which is really what
+        gives a toaster its shape. From there I filleted the edges so nothing felt sharp or boxy, and added the
+        smaller details that sell it as a toaster instead of a plain box, a round knob on the front and a few
+        raised lines next to it. I brought in a derived version of the T-Display part so I could line the screen
+        window and the openings up with the real board instead of guessing at the measurements. Then I shelled the whole body down to a thin
+        wall and left the bottom open so all the hardware could sit inside, and cut the screen window, the slot
+        for the LED strip below it, and the USB-C opening on the side.
+      </p>
+
+      <figure style="margin:24px 0;">
+        <img src="../images/final-cad.png" alt="OnShape CAD model of the toaster enclosure with a screen window, LED slot, knob, and rounded top" style="width:100%;border-radius:12px;background:#fff;" />
+        <figcaption style="margin-top:8px;font-size:14px;color:var(--text-muted);text-align:center;">The toaster body in OnShape, built around a derived T-Display part</figcaption>
+      </figure>
+
+      <p>
+        The decision I went back and forth on the most was where to put the joystick. In my initial sketch I had
+        it on the front of the toaster, right under the screen, since that felt like the obvious spot for a
+        control. Once I thought about actually using it, I realized that reaching out to push a joystick on the
+        front would shove the whole toaster backward every time, because there is nothing behind it holding it in
+        place. You would be fighting the thing you are trying to read. So I moved the joystick to the side
+        instead, where I can hold the body steady with one hand and work the joystick with the other, and the
+        toaster stays put on the counter.
+      </p>
+
+      <p>
+        It took two tries to get a print I could actually use. On the first one I had not left enough room inside
+        for the board and all the jumper wires, so the electronics did not fit the way they did in the model. The
+        other thing I had to work through was the supports. The rounded top and the open bottom mean a lot of the
+        toaster prints as an overhang, and my first attempt came out with a rough, messy underside, so on the
+        second print I played around with the type and placement of the supports until the overhangs printed
+        cleanly. The second print fit the hardware and came out much nicer, and that is the one I ended up painting
+        a soft blue to match the retro feeling I was going for.
+      </p>
+
+      <div style="display:flex;gap:16px;flex-wrap:wrap;margin:24px 0;">
+        <figure style="flex:1 1 300px;margin:0;">
+          <img src="../images/final-print-raw.jpg" alt="The unpainted white 3D printed toaster showing the screen window, LED slot, and knob" style="width:100%;border-radius:12px;" />
+        </figure>
+        <figure style="flex:1 1 300px;margin:0;">
+          <img src="../images/final-print-painted.jpg" alt="The same toaster enclosure painted a soft blue" style="width:100%;border-radius:12px;" />
+        </figure>
+      </div>
+      <p style="margin-top:-12px;font-size:14px;color:var(--text-muted);text-align:center;">The reprint fresh off the printer (left) and after painting (right)</p>
+
+      <p>
+        I also made the back a separate detachable panel instead of one closed piece, so I can actually get my hand
+        in to place the board and reach the wiring, and there is a slot on the side under the USB-C port for the
+        cable to come out.
+      </p>
+
+      <div style="display:flex;gap:16px;flex-wrap:wrap;margin:24px 0;">
+        <figure style="flex:1 1 300px;margin:0;">
+          <img src="../images/final-back-panel.jpg" alt="The toaster from the back with the detachable back panel lifted off" style="width:100%;border-radius:12px;" />
+        </figure>
+        <figure style="flex:1 1 300px;margin:0;">
+          <img src="../images/final-enclosure-back.jpg" alt="The painted toaster seen from the back with the toast slots on top" style="width:100%;border-radius:12px;" />
+        </figure>
+      </div>
+      <p style="margin-top:-12px;font-size:14px;color:var(--text-muted);text-align:center;">The back comes off as its own panel (left), and the painted build from behind (right)</p>
+
+      <h2>Technical Implementation</h2>
+      <p>
+        Everything runs on the ESP32 itself. The joystick and the NeoPixel strip plug into the board through a
+        breadboard, and the screen is the one built into the T-Display. The joystick drives all of the navigation,
+        the single click on the joystick is the one button, and the LED strip is shared between the difficulty
+        read and the timer.
+      </p>
+
+      <h3>Connecting to WiFi</h3>
+      <p>
+        When it boots up it connects to WiFi before anything else, since it cannot pull a recipe without a
+        connection. I keep the network name and password in two variables at the top of the sketch and wait in a
+        loop until the board reports that it is connected, printing dots to the Serial Monitor so I can watch it
+        happen.
+      </p>
+<pre style="background:#f6f1ea;padding:16px;border-radius:12px;overflow-x:auto;font-size:13px;line-height:1.5;"><code>WiFi.begin(ssid, password);
+while (WiFi.status() != WL_CONNECTED) { delay(300); Serial.print("."); }</code></pre>
+
+      <h3>Pulling a category of recipes</h3>
+      <p>
+        When you pick Breakfast, Lunch, or Dinner, the board asks TheMealDB for every recipe in that category and
+        keeps the list of their IDs. TheMealDB is served over HTTPS, so I use a secure client and tell it to skip
+        the certificate check to keep things simple. The <code>1</code> sitting in the middle of the URL is the
+        free test key, so there is no separate API key anywhere in the sketch. At this stage I only care about
+        each recipe's ID, so I filter the response down to just <code>idMeal</code> and throw everything else
+        away.
+      </p>
+<pre style="background:#f6f1ea;padding:16px;border-radius:12px;overflow-x:auto;font-size:13px;line-height:1.5;"><code>WiFiClientSecure client; client.setInsecure();
+HTTPClient http;
+http.begin(client, "https://www.themealdb.com/api/json/v1/1/filter.php?c=" + cat);
+if (http.GET() == 200) {
+  String payload = http.getString();
+  JsonDocument filter;
+  filter["meals"][0]["idMeal"] = true;      // keep only the ids
+  // ... parse with the filter, store each id in mealIds[]
+}</code></pre>
+
+      <h3>Loading a recipe without running out of memory</h3>
+      <p>
+        This was the part I spent the most time on, and it is the same lesson I ran into on my last project. When
+        you land on a recipe, the board looks that one ID up and gets the full recipe back, which comes with a lot
+        of fields I never use. This ESP32 has no extra PSRAM, so holding the whole raw response and parsing all of
+        it is too much for the board. The fix was ArduinoJson with a filter that keeps only the title, the
+        instructions, and the ingredient and measure fields, and drops the rest as it reads. I also let the HTTP
+        client hand me the cleaned up body as a String first, since reading the raw stream left chunk markers in
+        the middle of the JSON and broke the parser.
+      </p>
+<pre style="background:#f6f1ea;padding:16px;border-radius:12px;overflow-x:auto;font-size:13px;line-height:1.5;"><code>String payload = http.getString();          // cleaned up, de-chunked body
+JsonDocument filter;
+filter["meals"][0]["strMeal"]         = true;
+filter["meals"][0]["strInstructions"] = true;
+// plus strIngredient1..20 and strMeasure1..20, added in a loop
+JsonDocument doc;
+deserializeJson(doc, payload, DeserializationOption::Filter(filter));</code></pre>
+
+      <h3>Turning a recipe into a difficulty color</h3>
+      <p>
+        Difficulty comes from one number, how many ingredients the recipe lists. I count the ingredient fields
+        that came back.
+      </p>
+<pre style="background:#f6f1ea;padding:16px;border-radius:12px;overflow-x:auto;font-size:13px;line-height:1.5;"><code>int ing = 0;
+for (int i = 1; i &lt;= 20; i++) {
+  sprintf(key, "strIngredient%d", i);
+  const char* s = doc["meals"][0][key];
+  if (s &amp;&amp; strlen(s) &gt; 0) ing++;          // count the ingredients that came back
+}</code></pre>
+      <p>
+        That count sets the label and the strip color. Green is easy, yellow is medium, red is difficult.
+      </p>
+<pre style="background:#f6f1ea;padding:16px;border-radius:12px;overflow-x:auto;font-size:13px;line-height:1.5;"><code>curDiff = ing &lt;= 6 ? "Easy" : ing &lt;= 10 ? "Medium" : "Hard";
+if (ing &lt;= 6)       setLeds(0, 255, 0);      // green, easy
+else if (ing &lt;= 10) setLeds(255, 170, 0);    // yellow, medium
+else                setLeds(255, 0, 0);       // red, difficult</code></pre>
+
+      <h3>Reading the joystick</h3>
+      <p>
+        The joystick is read as two analog values every time through the loop, one for left and right and one for
+        up and down. I only act when a value crosses a threshold, and I use a flag so one push counts as one move
+        instead of scrolling forever while the stick is held. The value only resets once the stick returns to its
+        middle deadband. The same loop also watches the joystick's built in click, which is the only button, and
+        fires on the moment it goes down.
+      </p>
+<pre style="background:#f6f1ea;padding:16px;border-radius:12px;overflow-x:auto;font-size:13px;line-height:1.5;"><code>int y = analogRead(PIN_Y);                    // VRy on GPIO 32
+if (y &lt; 1000 &amp;&amp; !yActive)      { yActive = true; moveSel(-1); }
+else if (y &gt; 3000 &amp;&amp; !yActive) { yActive = true; moveSel(1); }
+else if (y &gt; 1300 &amp;&amp; y &lt; 2700) { yActive = false; }   // deadband resets it</code></pre>
+
+      <h3>Fitting a recipe on a tiny screen</h3>
+      <p>
+        A full recipe is way more text than fits on the little display, so before I draw anything I break the
+        recipe into short lines, splitting on spaces so words never get cut in half. The screen only shows four of
+        those lines at a time, and pushing the joystick up or down moves the window through the rest. That is what
+        lets a long recipe live on a screen this small without turning into an unreadable block.
+      </p>
+<pre style="background:#f6f1ea;padding:16px;border-radius:12px;overflow-x:auto;font-size:13px;line-height:1.5;"><code>void renderRecipe() {
+  drawWindow("Recipe", false);
+  tft.setTextColor(C_INK, C_WIN); tft.setTextSize(2);
+  int y = 34;
+  for (int k = 0; k &lt; 4; k++) {                 // only four lines fit at once
+    int idx = scrollLine + k;
+    if (idx &gt;= lineCount) break;
+    tft.setCursor(12, y); tft.print(lines[idx]);
+    y += 18;
+  }
+  tft.drawFastHLine(8, 108, 224, C_INK);          // divider above the footer
+  tft.setTextSize(1); tft.setTextColor(C_INK, C_WIN);
+  char info[32]; sprintf(info, "%d/%d  %s", mealIndex + 1, mealCount, curDiff.c_str());
+  tft.setCursor(14, 114); tft.print(info);        // e.g. "3/19  Medium"
+  tft.setCursor(182, 114); tft.print("&lt;&gt;  ^v");    // control hint
+}</code></pre>
+
+      <h3>The timer</h3>
+      <p>
+        The timer is where the LED strip gets its second job. Once it is running, I work out how much time is left
+        as a fraction of the total and light up that share of the strip, so the lights visibly drain as you cook.
+        The color shifts from green to yellow to red as it gets close to done, and when it runs out the strip
+        flashes red.
+      </p>
+<pre style="background:#f6f1ea;padding:16px;border-radius:12px;overflow-x:auto;font-size:13px;line-height:1.5;"><code>int lit = (int)ceil(frac * LED_COUNT);        // how many LEDs stay lit
+if (frac &gt; 0.5)      { r = 0;   g = 255; b = 0; }    // green
+else if (frac &gt; 0.2) { r = 255; g = 170; b = 0; }    // yellow
+else                 { r = 255; g = 0;   b = 0; }    // red near the end
+for (int i = 0; i &lt; LED_COUNT; i++)
+  strip.setPixelColor(i, i &lt; lit ? strip.Color(r, g, b) : 0);</code></pre>
+
+      <h2>Technical Challenges</h2>
+      <p>
+        The joystick gave me the most trouble at the start. No matter what I did, the Serial Monitor just printed
+        <code>4095, 4095, 1</code>, which is the value you get when the pins are floating. I went back through my
+        wiring and realized the joystick was not actually powered. Its power and ground wires were sitting on
+        regular GPIO pins instead of a real 3V3 pin and a ground pin, so the board was reading nothing. The other
+        thing I had to get right is that WiFi uses some of the ESP32's analog pins, so the joystick has to sit on
+        the ones that stay free while WiFi is on. Once I moved power to 3V3 and ground to a ground pin, the numbers
+        started moving and the menu worked.
+      </p>
+<pre style="background:#f6f1ea;padding:16px;border-radius:12px;overflow-x:auto;font-size:13px;line-height:1.5;"><code>// VRx -&gt; GPIO 39, VRy -&gt; GPIO 32, SW -&gt; GPIO 33
+// VCC must go to 3V3 and GND to a ground pin, not to GPIO pins
+pinMode(PIN_SW, INPUT_PULLUP);</code></pre>
+      <p>
+        The next issue was WiFi. My connection was spotty, so I connected to my phone's hotspot with Maximize
+        Compatibility turned on, which gives a simple 2.4 GHz network the board can reliably join. It is the same
+        move that got my last project online.
+      </p>
+      <p>
+        The last one was the screen orientation. The jumper wires stick up over the top of the board, so I could
+        not lay the screen flat the way I first had it. Instead of refighting the wiring, I set the display
+        rotation in software so the screen reads correctly with the board sitting however the wiring wants it to.
+      </p>
+<pre style="background:#f6f1ea;padding:16px;border-radius:12px;overflow-x:auto;font-size:13px;line-height:1.5;"><code>tft.setRotation(1);   // match the screen to how the board actually sits</code></pre>
+
+      <h2>Design Recommendations</h2>
+      <p>
+        My biggest recommendation is to pick a free, keyless API and look at its raw response before you build
+        anything on it. A keyless API lets you make real calls on the first day, so your time goes to the actual
+        project. Reading the raw response early also shows you how much of it you do not need, which matters on a
+        board like this one, since filtering the response down to a few fields is what kept it small enough to
+        parse.
+      </p>
+      <p>
+        My first print matched my CAD, but my CAD did not account for the space the jumper wires and the breadboard
+        actually take up, so nothing fit and I had to reprint. Because of that, I would wire everything up and get
+        it working before starting the 3D model. Plan to iterate on the print a few times instead of trusting the
+        first version, and model the case around that real bundle of wires rather than the board on its own.
+      </p>
+      <p>Link to github repository can be found at the top of the page.</p>
+
+    </article>
+
+    <h2>AI Support</h2>
+    <p>
+      For this project, I used Claude with the Claude Opus 4.8 model to help with parts of the code and the
+      hardware. I mainly got help figuring out why the recipe would not load, why the joystick readings were
+      stuck, and how to lay out the tiny screen.
+    </p>
+
+    <h3>The API and memory</h3>
+    <p>
+      The recipe kept failing to load even though the request came back fine, which is the same no-PSRAM memory
+      limit I hit on my last project. I described what was happening and we worked through filtering the response
+      down to the fields I use and reading the de-chunked body instead of the raw stream.
+    </p>
+    <ul>
+      <li>"how does a filter actually save memory if the whole response still arrives first?"</li>
+      <li>"my recipe parse keeps failing even though I get a 200 back, what is going on?"</li>
+      <li>"why does reading the response straight off the network break the parser?"</li>
+    </ul>
+
+    <h3>The joystick</h3>
+    <p>
+      The joystick only ever printed the same maxed out numbers, and this is where I learned the pins were
+      floating because the module was not actually powered, and which pins stay usable once WiFi is on.
+    </p>
+    <ul>
+      <li>"my joystick only ever prints 4095, 4095, 1, what does that mean?"</li>
+      <li>"which ESP32 pins can I use for the joystick when WiFi is on?"</li>
+    </ul>
+
+    <h3>The screen and the UI</h3>
+    <p>
+      This part was about making a tiny screen readable. I asked how to break a long recipe into lines that fit
+      without cutting words, and how to flip the display so it reads correctly with the wiring sitting on top.
+    </p>
+    <ul>
+      <li>"how do I wrap a long recipe so it fits the T-Display without cutting words in half?"</li>
+      <li>"how do I rotate the screen so it reads right with my wiring on top?"</li>
+    </ul>
+
+    <script src="../app.js"></script>
+  </main>
 </body>
